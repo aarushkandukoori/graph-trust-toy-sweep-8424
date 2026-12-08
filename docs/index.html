@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Much to Trust the Graph When Scoring Anomalies</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>How Much to Trust the Graph When Scoring Anomalies</h1>
+<p>A pure Python sweep on synthetic graphs showing how the weight a node&#x27;s normal template puts on its neighbors changes which planted anomalies rank high.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Xu et al., Graph Anomaly Detection as Finite-Horizon Control: Training-Free Scoring via Empirical Bayes (arXiv:2609.38424).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>src/run_demo.py builds 15 synthetic stochastic block model graphs (400 nodes, 8 communities, 4 features). There are three target homophily levels (0.9, 0.6, 0.3) with 5 fixed seeds each. Each graph gets two planted anomaly types. Contextual nodes copy features from another community. Ring nodes share one unusual feature vector, lose most outside edges and are densely linked to each other. Each node&#x27;s template is alpha times its neighbor mean plus (1 minus alpha) times the global mean. The score is the RMS-scaled squared residual and uses no labels. Alpha is swept from 0 to 1, and AUROC is reported per anomaly type and for both types together. The script prints a summary table, writes a flat results/results.json (12 keys) and writes results/figure.png. The left panel shows AUROC by type at h=0.9. The right panel shows the combined AUROC at each homophily level, with the best alpha marked. The computation uses only the standard library. matplotlib draws the figure if it is installed. Otherwise a built-in grayscale PNG writer draws it, so the demo needs no installs. It should run in a few seconds.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Contextual AUROC, no graph trust, homophily 0.9</td><td>0.514</td></tr><tr><td>Contextual AUROC, full graph trust, homophily 0.9</td><td>0.98</td></tr><tr><td>Ring AUROC, no graph trust, homophily 0.9</td><td>0.998</td></tr><tr><td>Ring AUROC, full graph trust, homophily 0.9</td><td>0.671</td></tr><tr><td>Best graph trust (alpha), homophily 0.9</td><td>0.6</td></tr><tr><td>Best graph trust (alpha), homophily 0.6</td><td>0.5</td></tr><tr><td>Best graph trust (alpha), homophily 0.3</td><td>0.0</td></tr><tr><td>Combined AUROC at best alpha, homophily 0.9</td><td>0.932</td></tr><tr><td>Combined AUROC at best alpha, homophily 0.3</td><td>0.708</td></tr><tr><td>Nodes per graph (count)</td><td>400</td></tr><tr><td>Random seeds per setting (count)</td><td>5</td></tr><tr><td>Tool used to draw the figure</td><td>stdlib-png</td></tr></table>
+<ul><li>In this toy run at target homophily 0.9, contextual anomalies were hard to spot with no graph trust (AUROC 0.514 at alpha=0) but easy with full trust (AUROC 0.980 at alpha=1).</li><li>Ring anomalies at the same homophily went the other way, with AUROC 0.998 at alpha=0 falling to 0.671 at alpha=1.</li><li>With both anomaly types scored together at homophily 0.9, a middle setting worked best (alpha 0.6, AUROC 0.932), above both no trust (0.756) and full trust (0.826).</li><li>As measured homophily fell, the best alpha moved down, from 0.6 at 0.90 to 0.5 at 0.60 and 0.0 at 0.30.</li><li>At homophily 0.3, full trust hurt ranking a lot, with combined AUROC 0.433 at alpha=1 compared with 0.708 at alpha=0.</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>This is a toy illustration on synthetic stochastic block model graphs (400 nodes, 5 seeds per setting) that the code generates. It is not the paper&#x27;s data.</li><li>It uses one simple label-free template score and two hand-planted anomaly types. It is not a test of the paper&#x27;s method and says nothing about the paper&#x27;s results.</li><li>Only three homophily levels and a few seeds were tried, so the exact best alpha values could shift with other settings.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>When does leaning on the graph hide anomalies</strong>. In controlled synthetic graphs with planted feature-swap and collusive-ring anomalies, can label-free graph statistics predict the graph trust level that ranks anomalies best, and where do they fail?</p>
+<ol><li>Week 1: extend the toy generator to vary homophily, ring size, ring density and feature dimension, and log the best graph trust per setting.</li><li>Week 2: compute label-free statistics per setting (feature homophily, edge density, dimension) and measure how well they predict the best trust level.</li><li>Week 3: with your guidance, run the paper&#x27;s score bank on the same grid and map where its choices and the toy map agree.</li><li>Week 4: write a short note with the failure-mode map, the code, and the open questions it raises.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/graph-trust-toy-sweep-8424">https://github.com/aarushkandukoori/graph-trust-toy-sweep-8424</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>
